@@ -1,0 +1,29 @@
+{
+  "wind": {
+    "spec": 1,
+    "strict": true,
+    "reset": "none",
+    "tokens": {
+      "colors": {
+        "paper": "#e1f2ec",
+        "ink": "#104b40",
+        "sea": "#146757",
+        "sun": "#ffc763",
+        "night": "#172731",
+        "cloud": "#ffffff"
+      },
+      "spacingUnit": "0.25rem",
+      "spacing": { "gutter": "1.5rem" },
+      "radii": { "tile": "0.5rem" },
+      "fontSizes": {
+        "title": { "size": "1.5rem" },
+        "caption": { "size": "0.875rem" }
+      },
+      "fontWeights": { "strong": "700" },
+      "lineHeights": { "airy": "1.8", "tight": "1.25" }
+    },
+    "breakpoints": { "sm": { "minWidthPx": 640 } },
+    "dark": { "attribute": "data-theme", "value": "dark" },
+    "safelist": { "app": ["bg-sun"] }
+  }
+}
