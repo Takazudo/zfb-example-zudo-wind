@@ -43,7 +43,7 @@ export const lessons = [
     "Cards",
     "旅程をカードにまとめる",
     "線で囲む方法と背景でまとめる方法を比較します。",
-    "p-4 で内側に 16px、gap-2 で項目間に 8px。rounded-tile は四隅を 8px にします。左のカードの border と border-solid が線幅と線種を決めます。",
+    "p-4 で内側に 16px、gap-2 で項目間に 8px。rounded-tile は四隅を 8px にします。最初のカードの border と border-solid が線幅と線種を決めます。",
     "utility-grammar",
     "spacingUnit colors radii",
   ],
