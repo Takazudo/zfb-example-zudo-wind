@@ -16,6 +16,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm verify:css
       - run: pnpm build
+      - name: Check Cloudflare static-asset upload (no credentials)
+        working-directory: deploy
+        run: npm exec --yes --package=cf@1.1.0 -- cf deploy ../dist --dry-run
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser
       - uses: actions/upload-artifact@v4

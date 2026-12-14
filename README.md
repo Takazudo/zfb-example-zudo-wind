@@ -43,7 +43,15 @@ pnpm preview
 
 - typecheck は zfb check を実行します。[CSS 検証](scripts/evidence.mjs) は各コンポーネントを一時プロジェクトのページとして ZFB でビルドし、ユーティリティ部分を抽出します。09 は別設定でもビルドし、10 は safelist の有無で出力を比較します。未定義色の失敗は隔離し、ZW006 を確認します。生成した components/evidence.ts は Git 管理外です。
 - [ブラウザーテスト](scripts/browser.mjs) は本番出力を 127.0.0.1:4531 で一時配信し、390・639・640・1440px で一覧から各ページへ移動します。計算値・位置・操作を検証し、.zfb-shots/ に画像を保存します。既存の Chromium を使う場合は CHROMIUM 環境変数に実行ファイルの絶対パスを指定できます。
-- dist/ を静的サイトのルートに配置できます。公開処理は含みません。
+- dist/ を静的サイトのルートに配置できます。ローカルビルドは公開処理を行いません。
 - 2026-12-14 の公開直後は pnpm の待機期間内のため、[例外](pnpm-workspace.yaml) は 9.0.3 の8件だけです。2026-12-15 10:42 UTC 以降に既定の24時間を過ぎたら、このファイルを外して frozen install を確認してください。
 
 [公式ガイド](https://zfb.zudolab.dev/docs/zudo-wind/) · [トークン](https://zfb.zudolab.dev/docs/zudo-wind/tokens/) · [コンパイラー実装](https://github.com/Takazudo/zudo-front-builder/tree/main/crates/zudo-wind/src)
+
+## Cloudflare Workers への公開
+
+公開先: https://zfb-example-zudo-wind.zudolab.dev/
+
+Cloudflare Workers Builds は、このリポジトリの `main` だけを公開対象にします。Node.js 24 と pnpm 11.19.0 を使い、ルートで `pnpm install --frozen-lockfile && pnpm build` を実行した後、`cd deploy && npm exec --yes --package=cf@1.1.0 -- cf deploy ../dist` で静的ファイルを配信します。Worker スクリプトやシークレットは不要です。
+
+Cloudflare を使わずに動かす開発・プレビュー手順は変わりません。GitHub Actions は同じ `dist/` に対する `cf deploy ../dist --dry-run` で配信用の構成を認証情報なしで確認し、公開は行いません。
