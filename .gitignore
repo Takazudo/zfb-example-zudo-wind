@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.zfb*/
+.zfb-*
+components/evidence.ts

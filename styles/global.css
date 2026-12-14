@@ -1,0 +1,149 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #202830;
+  font:
+    16px/1.7 system-ui,
+    sans-serif;
+}
+main {
+  width: min(92%, 48rem);
+  margin: 3rem auto;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    600 14px/1.5 ui-monospace,
+    monospace;
+}
+header {
+  border-bottom: 2px solid;
+  padding-bottom: 16px;
+}
+h1 {
+  font-size: clamp(24px, 4.3vw, 36px);
+  margin: 32px 0 8px;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+}
+p {
+  margin: 0 0 24px;
+}
+section {
+  border: 1px solid #c8d2d8;
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 28px);
+}
+h2 {
+  margin: 28px 0 8px;
+  font-size: 15px;
+}
+pre {
+  background: #172731;
+  color: #dbf5ef;
+  padding: 18px;
+  border-radius: 10px;
+  font:
+    14px/1.65 ui-monospace,
+    monospace;
+  overflow: auto;
+}
+footer {
+  margin-top: 16px;
+  color: #496273;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+nav a {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 17px 8px;
+  border-top: 1px solid #cadcd7;
+  text-decoration: none;
+}
+nav a:hover,
+nav a:focus-visible {
+  background: #e1f2ec;
+}
+nav small,
+nav span,
+output {
+  font:
+    600 13px/1.6 ui-monospace,
+    monospace;
+  color: #146757;
+}
+nav span {
+  font-size: 12px;
+}
+footer:last-child {
+  margin-top: 36px;
+  border-top: 2px solid #202830;
+  padding-top: 20px;
+}
+#demo:not(:has(section)),
+#alternate {
+  border: 1px solid #c8d2d8;
+  border-radius: 12px;
+  padding: 16px;
+}
+#widths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#widths button,
+#theme {
+  background: white;
+  border: 1px solid #146757;
+  color: #104b40;
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+#widths [aria-pressed="true"],
+#theme[aria-pressed="true"] {
+  background: #104b40;
+  color: white;
+}
+button {
+  font: inherit;
+}
+button:enabled,
+summary {
+  cursor: pointer;
+}
+output {
+  display: block;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+iframe {
+  display: block;
+  border: 0;
+}
+#alternate {
+  width: 100%;
+  height: 110px;
+}
+#viewport {
+  overflow: auto;
+}
+#error {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre {
+  tab-size: 2;
+}
