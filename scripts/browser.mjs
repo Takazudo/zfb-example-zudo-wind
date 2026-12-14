@@ -1,0 +1,224 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
+const base = "http://127.0.0.1:4531";
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+const server = spawn(
+  "zfb",
+  ["preview", "--host", "127.0.0.1", "--port", "4531"],
+  { stdio: "inherit" },
+);
+const paper = "rgb(225, 242, 236)",
+  ink = "rgb(16, 75, 64)",
+  sea = "rgb(20, 103, 87)",
+  sun = "rgb(255, 199, 99)",
+  night = "rgb(23, 39, 49)";
+const shots = ".zfb-shots";
+mkdirSync(shots, { recursive: true });
+try {
+  for (let i = 0; i < 100; i++) {
+    if (server.exitCode !== null) throw Error("preview exited");
+    if (await fetch(base).catch(() => false)) break;
+    await sleep(100);
+  }
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(4000);
+  const css = (sel, key) =>
+    page.locator(sel).evaluate((el, k) => getComputedStyle(el)[k], key);
+  const child = (n) => "#demo > div > :nth-child(" + n + ")";
+  for (const width of [390, 639, 640, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    await page.goto(base);
+    assert.equal(await page.locator("nav a").count(), 10);
+    for (let i = 0; i <= 10; i++) {
+      const id = String(i).padStart(2, "0");
+      if (i) {
+        await page
+          .locator(
+            i === 1 ? "nav a:first-child" : "footer:last-child a:last-child",
+          )
+          .click();
+        await page.waitForURL(base + "/" + id + "/");
+        await page.waitForLoadState();
+        assert(
+          (await page.locator("pre code").nth(2).innerText()).includes("{"),
+        );
+      }
+      console.log(width, id);
+      assert(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            [...document.querySelectorAll("#demo *")].every(
+              (el) => el.getBoundingClientRect().right <= innerWidth + 1,
+            ),
+        ),
+      );
+      await page.screenshot({
+        path: shots + "/" + width + "-" + id + ".png",
+        fullPage: true,
+      });
+      switch (i) {
+        case 1: {
+          const box = await page
+            .locator("section div")
+            .evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+          assert.equal(box[0].y === box[1].y, width >= 640);
+          assert.equal(
+            width >= 640
+              ? box[1].left - box[0].right
+              : box[1].top - box[0].bottom,
+            12,
+          );
+          assert.equal(await css("section", "gap"), "12px");
+          assert.equal(await css("html", "fontSize"), "16px");
+          assert.equal(
+            await css("section div:first-child", "backgroundColor"),
+            paper,
+          );
+          assert.equal(
+            await page
+              .locator("html")
+              .evaluate((el) =>
+                getComputedStyle(el)
+                  .getPropertyValue("--zw-color-paper")
+                  .trim(),
+              ),
+            "#e1f2ec",
+          );
+          for (const w of [390, 639, 640]) {
+            await page.locator('[data-width="' + w + '"]').click();
+            await page.waitForFunction(
+              (w) =>
+                document
+                  .querySelector("output")
+                  .textContent.startsWith(w + "px") &&
+                document
+                  .querySelector("iframe")
+                  ?.contentDocument.querySelector("section"),
+              w,
+            );
+            const actual = await page
+              .frameLocator("iframe")
+              .locator("section")
+              .evaluate((el) => [
+                innerWidth,
+                getComputedStyle(el).gridTemplateColumns.split(" ").length,
+              ]);
+            assert.deepEqual(actual, [w, w === 640 ? 2 : 1]);
+          }
+          await page.locator('[data-width="全幅"]').click();
+          assert.equal(await page.locator("iframe").count(), 0);
+          break;
+        }
+        case 2:
+          assert.equal(await css(child(1), "backgroundColor"), paper);
+          assert.equal(await css(child(2), "color"), ink);
+          assert.equal(await css(child(3), "borderTopColor"), sea);
+          assert.equal(await css(child(3), "borderTopWidth"), "2px");
+          break;
+        case 3:
+          assert.deepEqual(
+            await Promise.all([1, 2, 3].map((n) => css(child(n), "padding"))),
+            ["8px", "24px", "8px 16px"],
+          );
+          break;
+        case 4:
+          assert.deepEqual(
+            await Promise.all(
+              ["fontSize", "fontWeight", "lineHeight"].map((k) =>
+                css(child(2), k),
+              ),
+            ),
+            ["24px", "700", "30px"],
+          );
+          assert.equal(await css(child(1), "textTransform"), "uppercase");
+          if (width === 390)
+            assert((await page.locator(child(3)).boundingBox()).height > 60);
+          break;
+        case 5:
+          assert.equal(await css(child(1), "justifyContent"), "space-between");
+          assert.equal(await css(child(2), "flexDirection"), "column");
+          assert.equal(await css(child(3), "flexWrap"), "wrap");
+          if (width === 390)
+            assert(
+              await page
+                .locator(child(3))
+                .evaluate(
+                  (el) =>
+                    el.firstElementChild.offsetTop <
+                    el.lastElementChild.offsetTop,
+                ),
+            );
+          break;
+        case 6:
+          assert.equal(await css(child(1), "borderRadius"), "8px");
+          assert.equal(await css(child(2), "padding"), "16px");
+          break;
+        case 7: {
+          await page.locator(child(1)).hover();
+          assert.equal(await css(child(1), "backgroundColor"), sea);
+          await page.mouse.move(0, 0);
+          await page.locator("header a").focus();
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await css("button:focus-visible", "backgroundColor"),
+            sun,
+          );
+          assert.equal(await css("button:focus-visible", "color"), ink);
+          assert(await page.locator(child(2)).isDisabled());
+          assert.equal(await css(child(2), "opacity"), "0.5");
+          await page.keyboard.press("Tab");
+          assert(
+            !(await page
+              .locator(child(2))
+              .evaluate((el) => el === document.activeElement)),
+          );
+          break;
+        }
+        case 8:
+          assert.equal(await css("#sample div", "backgroundColor"), paper);
+          await page.click("#theme");
+          assert.equal(await css("#sample div", "backgroundColor"), night);
+          assert.equal(
+            await css("[data-theme=light] div", "backgroundColor"),
+            paper,
+          );
+          await page.click("#theme");
+          assert.equal(await css("#sample div", "backgroundColor"), paper);
+          break;
+        case 9:
+          for (const sel of ["article", "span"]) {
+            assert.equal(await css("#demo " + sel, "backgroundColor"), paper);
+            assert.deepEqual(
+              await page
+                .frameLocator("#alternate")
+                .locator(sel)
+                .evaluate((el) => [
+                  getComputedStyle(el).backgroundColor,
+                  getComputedStyle(el).borderRadius,
+                ]),
+              ["rgb(255, 235, 207)", "24px"],
+            );
+          }
+          break;
+        case 10:
+          assert.equal(await css(child(4), "backgroundColor"), sun);
+          assert.equal(await css(child(3), "backgroundColor"), ink);
+          assert.match(await page.innerText("#error"), /ZW006/);
+          break;
+      }
+    }
+    await page.locator("footer:last-child a:last-child").click();
+    await page.waitForURL(base + "/");
+  }
+  assert.deepEqual(errors, []);
+  console.log("44 pages verified on Chromium " + browser.version());
+} finally {
+  server.kill();
+  await browser.close();
+}

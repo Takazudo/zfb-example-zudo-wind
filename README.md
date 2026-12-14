@@ -1,1 +1,49 @@
 # ZFB zudo-wind examples
+
+公開版 ZFB 9.0.3 の zudo-wind を使う日本語の CSS 実験帳です。トップページの一覧から順に進み、見本を操作してから、設定・JSX・生成 CSS を読み比べてください。
+
+## 起動
+
+Node.js 24、pnpm 11.19.0 で確認しています。認証情報は不要です。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+表示された URL を開きます。生成例はコマンド開始時に作ります。設定や見本を編集したら dev を再起動してコード表示も更新してください。
+
+## 学ぶ順番
+
+| URL | ソース | 観察すること |
+| --- | --- | --- |
+| /01/ | [Grid](components/Grid.tsx) | 全幅または指定幅で 639px の1列と 640px の2列を比較。狭い端末では見本の中を横にスクロールできます。 |
+| /02/ | [Colors](components/Colors.tsx) | 同じ辞書で背景・文字・枠線を指定 |
+| /03/ | [Space](components/Space.tsx) | 単位の倍数、名前、左右と上下の実測値 |
+| /04/ | [Type](components/Type.tsx) | 和英のサイズ・太さ・行高 |
+| /05/ | [Flex](components/Flex.tsx) | 主軸と交差軸、折り返し |
+| /06/ | [Cards](components/Cards.tsx) | 余白と角丸を旅程表に応用 |
+| /07/ | [States](components/States.tsx) | マウスと Tab の違い、無効な操作 |
+| /08/ | [Dark](components/Dark.tsx) | 属性の効く範囲 |
+| /09/ | [Tokens](components/Tokens.tsx) | 色と角丸を再定義した別ビルドとの比較 |
+| /10/ | [Candidates](components/Candidates.tsx) | 候補の抽出、safelist、未定義トークンの診断 |
+
+[設定](zfb.config.json) の wind は spec 1、strict 有効、reset なし。たとえば spacingUnit を 0.5rem にして再ビルドすると、gap-3 は 24px になり、名前で定義した gutter は変わりません。試したら設定を戻してテストしてください。[共通 CSS](styles/global.css) はページの枠やコード表示を担当します。
+
+## ビルドと確認
+
+```sh
+pnpm typecheck
+pnpm verify:css
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:browser
+pnpm preview
+```
+
+- typecheck は zfb check を実行します。[CSS 検証](scripts/evidence.mjs) は各コンポーネントを一時プロジェクトのページとして ZFB でビルドし、ユーティリティ部分を抽出します。09 は別設定でもビルドし、10 は safelist の有無で出力を比較します。未定義色の失敗は隔離し、ZW006 を確認します。生成した components/evidence.ts は Git 管理外です。
+- [ブラウザーテスト](scripts/browser.mjs) は本番出力を 127.0.0.1:4531 で一時配信し、390・639・640・1440px で一覧から各ページへ移動します。計算値・位置・操作を検証し、.zfb-shots/ に画像を保存します。既存の Chromium を使う場合は CHROMIUM 環境変数に実行ファイルの絶対パスを指定できます。
+- dist/ を静的サイトのルートに配置できます。公開処理は含みません。
+- 2026-12-14 の公開直後は pnpm の待機期間内のため、[例外](pnpm-workspace.yaml) は 9.0.3 の8件だけです。2026-12-15 10:42 UTC 以降に既定の24時間を過ぎたら、このファイルを外して frozen install を確認してください。
+
+[公式ガイド](https://zfb.zudolab.dev/docs/zudo-wind/) · [トークン](https://zfb.zudolab.dev/docs/zudo-wind/tokens/) · [コンパイラー実装](https://github.com/Takazudo/zudo-front-builder/tree/main/crates/zudo-wind/src)
