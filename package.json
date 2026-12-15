@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "26.15.0",
+    "pnpm": "12.29.0"
+  },
   "scripts": {
     "dev": "node scripts/evidence.mjs && zfb dev",
     "typecheck": "node scripts/evidence.mjs && zfb check",
@@ -12,12 +17,12 @@
     "test:browser": "node scripts/browser.mjs"
   },
   "dependencies": {
-    "@takazudo/zfb": "9.0.3",
-    "@takazudo/zfb-runtime": "9.0.3"
+    "@takazudo/zfb": "9.1.0",
+    "@takazudo/zfb-runtime": "9.1.0"
   },
   "devDependencies": {
     "@types/node": "22.19.0",
-    "playwright": "1.56.1",
+    "playwright": "1.66.0",
     "prettier": "3.6.2",
     "typescript": "5.9.3"
   }
