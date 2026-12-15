@@ -3,3 +3,4 @@ dist/
 .zfb*/
 .zfb-*
 components/evidence.ts
+deploy/.cloudflare/
