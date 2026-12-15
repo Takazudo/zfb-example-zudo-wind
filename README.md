@@ -36,14 +36,13 @@ pnpm dev
 pnpm typecheck
 pnpm verify:css
 pnpm build
-pnpm exec playwright install-deps chromium
-node scripts/install-browsers.mjs
+pnpm exec playwright install --with-deps chromium
 pnpm test:browser
 pnpm preview
 ```
 
 - typecheck は zfb check を実行します。[CSS 検証](scripts/evidence.mjs) は各コンポーネントを一時プロジェクトのページとして ZFB でビルドし、ユーティリティ部分を抽出します。09 は別設定でもビルドし、10 は safelist の有無で出力を比較します。未定義色の失敗は隔離し、ZW006 を確認します。生成した components/evidence.ts は Git 管理外です。
-- [ブラウザーテスト](scripts/browser.mjs) は本番出力を 127.0.0.1:4531 で一時配信し、390・639・640・1440px で一覧から各ページへ移動します。計算値・位置・操作を検証し、.zfb-shots/ に画像を保存します。既存の Chromium を使う場合は CHROMIUM 環境変数に実行ファイルの絶対パスを指定できます。Node.js 26 では Playwright 1.56 自身の展開が完了しないため、[install-browsers.mjs](scripts/install-browsers.mjs) が公式ビルドを curl と unzip で置きます。Linux の共有ライブラリは `playwright install-deps chromium` で入れます。
+- [ブラウザーテスト](scripts/browser.mjs) は本番出力を 127.0.0.1:4531 で一時配信し、390・639・640・1440px で一覧から各ページへ移動します。計算値・位置・操作を検証し、.zfb-shots/ に画像を保存します。既存の Chromium を使う場合は CHROMIUM 環境変数に実行ファイルの絶対パスを指定できます。Playwright は 1.66.0 です。1.56 は Node.js 26 でブラウザの展開が終わらないためです。
 - dist/ を静的サイトのルートに配置できます。ローカルビルドは公開処理を行いません。
 - pnpm の既定の公開後待機（1440 分）はそのままです。[例外](pnpm-workspace.yaml) は `@takazudo/*` だけで、バージョン固定の除外はありません。それ以外のパッケージは待機の対象です。
 - Vite も Vitest も使っていません。ビルドは zfb、確認は TypeScript・Playwright・Prettier です。Vite+（[vite-plus 1.10.0](https://viteplus.dev/guide/migrate)）は既存の Vite プロジェクトを `vp migrate` で移す道具なので、ここには入れていません。
