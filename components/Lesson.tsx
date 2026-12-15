@@ -18,7 +18,7 @@ export default function Lesson({
     ),
     breakpoints:
       i === 0 || i === 5 || i === 10 || i === 12 ? breakpoints : undefined,
-    dark: i === 7 ? dark : undefined,
+    dark: i === 7 || i >= 10 ? dark : undefined,
     safelist: i === 9 ? safelist : undefined,
   };
   return (
@@ -55,6 +55,11 @@ export default function Lesson({
           <div id="demo">
             <Demo />
           </div>
+          {(i === 10 || i === 11 || i === 12) && (
+            <button id="theme" type="button" aria-pressed="false">
+              ダークに切り替え
+            </button>
+          )}
           {i === 8 && (
             <div>
               <h2>設定 B</h2>

@@ -216,6 +216,40 @@ try {
           assert.match(await page.innerText("#error"), /ZW006/);
           break;
         case 11: {
+          const cssText = await page.locator("pre code").nth(2).innerText();
+          assert.match(cssText, /@layer/);
+          assert.match(cssText, /-webkit-line-clamp: 3/);
+          assert.match(cssText, /-webkit-line-clamp: unset/);
+          if (width === 390 || width === 1440) {
+            await page.locator("header a").focus();
+            await page.keyboard.press("Tab");
+            assert.equal(
+              await page.evaluate(
+                () => document.activeElement?.getAttribute("data-width"),
+              ),
+              "390",
+            );
+            assert.notEqual(
+              await css("#widths button:focus-visible", "outlineStyle"),
+              "none",
+            );
+            await page.screenshot({
+              path: shots + "/11-key-" + width + ".png",
+              fullPage: true,
+            });
+            await page.locator("#theme").click();
+            assert.equal(await css("#demo article", "backgroundColor"), night);
+            assert.equal(
+              await css("#demo article", "color"),
+              "rgb(255, 255, 255)",
+            );
+            await page.screenshot({
+              path: shots + "/11-dark-" + width + ".png",
+              fullPage: true,
+            });
+            await page.locator("#theme").click();
+            assert.equal(await css("#demo article", "backgroundColor"), paper);
+          }
           const clampAt = async (w) => {
             await page.locator('[data-width="' + w + '"]').click();
             await page.waitForFunction(
@@ -246,6 +280,11 @@ try {
           break;
         }
         case 12: {
+          const cssText = await page.locator("pre code").nth(2).innerText();
+          assert.match(cssText, /@property --zw-ring-width/);
+          assert.match(cssText, /@property --zw-elevation/);
+          assert.match(cssText, /--zw-ring-offset-width: 2px/);
+          assert.match(cssText, /--zw-elevation: var\(--zw-shadow-card\)/);
           const button = page.locator("#demo button");
           const shadow = await css("#demo button", "boxShadow");
           assert.match(shadow, /5px 10px/);
@@ -274,10 +313,44 @@ try {
               path: shots + "/12-focus-" + width + ".png",
               fullPage: true,
             });
+            await page.locator("#theme").click();
+            assert.equal(await css("#demo button", "backgroundColor"), night);
+            await page.locator("#theme").focus();
+            await page.keyboard.press("Shift+Tab");
+            const darkShadow = await css("button:focus-visible", "boxShadow");
+            assert.match(darkShadow, /5px 10px/);
+            assert.match(darkShadow, /23, 39, 49/);
+            assert.match(darkShadow, /255, 199, 99/);
+            await page.screenshot({
+              path: shots + "/12-dark-focus-" + width + ".png",
+              fullPage: true,
+            });
+            await page.locator("#theme").click();
+            assert.equal(await css("#demo button", "backgroundColor"), ink);
           }
           break;
         }
         case 13: {
+          const cssText = await page.locator("pre code").nth(2).innerText();
+          assert.match(cssText, /@layer/);
+          assert.match(cssText, /max-width: 640px/);
+          assert.match(cssText, /container-type: inline-size/);
+          assert.match(cssText, /container-name: card/);
+          assert.match(cssText, /width: 50cqi/);
+          if (width === 390 || width === 1440) {
+            await page.locator("header a").focus();
+            await page.keyboard.press("Tab");
+            assert.equal(
+              await page.evaluate(
+                () => document.activeElement?.getAttribute("data-width"),
+              ),
+              "320",
+            );
+            await page.screenshot({
+              path: shots + "/13-key-" + width + ".png",
+              fullPage: true,
+            });
+          }
           for (const parent of [320, 720]) {
             await page.locator('[data-width="' + parent + '"]').click();
             await page.waitForFunction(
@@ -287,19 +360,54 @@ try {
             );
             const measured = await page.evaluate(() => {
               const stage = document.querySelector("#stage");
+              const root = document.documentElement;
+              const sample = document.querySelector("#viewport");
               return {
                 container: stage.querySelector("[data-limit]").offsetWidth,
                 named: stage.querySelector("[data-named]").offsetWidth,
-                page:
-                  document.documentElement.scrollWidth <= window.innerWidth,
+                pageScrollWidth: root.scrollWidth,
+                pageClientWidth: root.clientWidth,
+                sampleScrollWidth: sample.scrollWidth,
+                sampleClientWidth: sample.clientWidth,
               };
             });
-            assert.equal(measured.container, width >= 640 ? Math.min(parent, 640) : parent);
+            assert.equal(
+              measured.container,
+              width >= 640 ? Math.min(parent, 640) : parent,
+            );
             assert.equal(measured.named, parent / 2);
-            assert.equal(measured.page, true);
+            assert.ok(measured.pageScrollWidth <= measured.pageClientWidth);
+            if (parent === 720 && width === 390) {
+              assert.ok(measured.sampleScrollWidth > measured.sampleClientWidth);
+              console.log("lesson13-390 " + JSON.stringify(measured));
+            }
             if ((width === 390 || width === 1440) && parent === 720) {
               await page.screenshot({
                 path: shots + "/13-parent-720-at-" + width + ".png",
+                fullPage: true,
+              });
+              await page.locator("#theme").click();
+              assert.equal(
+                await css("#stage [data-limit]", "backgroundColor"),
+                night,
+              );
+              assert.equal(
+                await css("#stage [data-named]", "backgroundColor"),
+                "rgb(255, 255, 255)",
+              );
+              await page.screenshot({
+                path: shots + "/13-dark-" + width + ".png",
+                fullPage: true,
+              });
+              await page.locator("#theme").click();
+              assert.equal(
+                await css("#stage [data-limit]", "backgroundColor"),
+                paper,
+              );
+            }
+            if ((width === 639 || width === 640) && parent === 720) {
+              await page.screenshot({
+                path: shots + "/13-boundary-" + width + ".png",
                 fullPage: true,
               });
             }
@@ -317,15 +425,59 @@ try {
   });
   const touchPage = await touch.newPage();
   await touchPage.goto(base + "/13/");
-  await touchPage.locator('[data-width="320"]').tap();
-  assert.equal(
-    await touchPage.locator('[data-width="320"]').getAttribute("aria-pressed"),
-    "true",
+  await touchPage.locator('[data-width="720"]').tap();
+  await touchPage.waitForFunction(
+    () => document.querySelector("#stage")?.style.width === "720px",
   );
-  assert.equal(
-    await touchPage.locator("#values").innerText(),
-    "viewport 390px　/　container 320px　/　50cqi 160px",
-  );
+  const before = await touchPage.evaluate(() => {
+    const root = document.documentElement;
+    const sample = document.querySelector("#viewport");
+    return {
+      pageScrollWidth: root.scrollWidth,
+      pageClientWidth: root.clientWidth,
+      sampleScrollWidth: sample.scrollWidth,
+      sampleClientWidth: sample.clientWidth,
+      sampleScrollLeft: sample.scrollLeft,
+    };
+  });
+  console.log("lesson13-touch-before " + JSON.stringify(before));
+  assert.ok(before.pageScrollWidth <= before.pageClientWidth);
+  assert.ok(before.sampleScrollWidth > before.sampleClientWidth);
+  const box = await touchPage.locator("#viewport").boundingBox();
+  const session = await touchPage.context().newCDPSession(touchPage);
+  const y = Math.round(box.y + Math.min(48, box.height / 2));
+  const x0 = Math.round(box.x + box.width - 24);
+  const x1 = Math.round(box.x + 16);
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: x0, y, id: 1 }],
+  });
+  for (let step = 1; step <= 8; step++) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: Math.round(x0 + ((x1 - x0) * step) / 8), y, id: 1 }],
+    });
+  }
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  const after = await touchPage.evaluate(() => {
+    const root = document.documentElement;
+    const sample = document.querySelector("#viewport");
+    return {
+      pageScrollWidth: root.scrollWidth,
+      pageClientWidth: root.clientWidth,
+      sampleScrollLeft: sample.scrollLeft,
+    };
+  });
+  console.log("lesson13-touch-after " + JSON.stringify(after));
+  assert.ok(after.sampleScrollLeft > before.sampleScrollLeft);
+  assert.ok(after.pageScrollWidth <= after.pageClientWidth);
+  await touchPage.screenshot({
+    path: shots + "/13-touch-scroll-390.png",
+    fullPage: true,
+  });
   await touch.close();
   assert.deepEqual(errors, []);
   console.log(

@@ -84,6 +84,7 @@
           stage.id = "stage";
           if (width) stage.style.width = width + "px";
           stage.innerHTML = demo.innerHTML;
+          if (demo.dataset.theme) stage.dataset.theme = demo.dataset.theme;
           viewport.append(stage);
           return measure();
         }
@@ -111,9 +112,13 @@
     const button = $("#theme");
     button.onclick = () => {
       const dark = button.getAttribute("aria-pressed") !== "true";
-      $("#sample").dataset.theme = dark ? "dark" : "light";
+      const targets = $("#sample")
+        ? [$("#sample")]
+        : [$("#demo"), $("#stage")].filter(Boolean);
+      for (const el of targets) el.dataset.theme = dark ? "dark" : "light";
       button.setAttribute("aria-pressed", String(dark));
       button.textContent = dark ? "ライトに切り替え" : "ダークに切り替え";
+      measure();
     };
   }
   if ($("#alternate")) {
