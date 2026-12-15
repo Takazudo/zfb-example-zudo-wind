@@ -4,10 +4,53 @@
   const output = $("#values");
   const style = (el) => el.ownerDocument.defaultView.getComputedStyle(el);
   const items = [...demo.firstElementChild.children];
+  function root() {
+    return (
+      $("#viewport iframe")?.contentDocument ||
+      $("#stage") ||
+      document
+    );
+  }
   function measure() {
+    const doc = $("#viewport iframe")?.contentDocument;
+    const view = doc?.defaultView || window;
+    const box = root();
+    if (location.pathname.includes("/11")) {
+      const el = box.querySelector("[data-clamp]");
+      if (!el) return;
+      output.textContent =
+        view.innerWidth + "px　/　line-clamp " + style(el).webkitLineClamp;
+      return;
+    }
+    if (location.pathname.includes("/12")) {
+      const el = $("#demo button");
+      if (!el) return;
+      const css = style(el);
+      output.textContent =
+        "offset " +
+        css.getPropertyValue("--zw-ring-offset-width").trim() +
+        "　/　ring " +
+        (css.getPropertyValue("--zw-ring-width").trim() || "0") +
+        "　/　" +
+        css.boxShadow;
+      return;
+    }
+    if (location.pathname.includes("/13")) {
+      const limit = box.querySelector("[data-limit]");
+      const named = box.querySelector("[data-named]");
+      if (!limit || !named) return;
+      output.textContent =
+        "viewport " +
+        window.innerWidth +
+        "px　/　container " +
+        limit.offsetWidth +
+        "px　/　50cqi " +
+        named.offsetWidth +
+        "px";
+      return;
+    }
     const grid =
-      $("#viewport iframe")?.contentDocument.querySelector("section") ||
-      $("#demo section");
+      doc?.querySelector("section") || $("#demo section");
     if (grid) {
       const css = style(grid);
       output.textContent =
@@ -25,6 +68,7 @@
     }
   }
   if ($("#widths")) {
+    const compare = demo.querySelector("[data-compare]");
     const viewport = document.createElement("div");
     viewport.id = "viewport";
     demo.after(viewport);
@@ -34,10 +78,19 @@
           b.setAttribute("aria-pressed", String(b === button));
         viewport.replaceChildren();
         const width = Number(button.dataset.width);
+        if (compare) {
+          demo.hidden = true;
+          const stage = document.createElement("div");
+          stage.id = "stage";
+          if (width) stage.style.width = width + "px";
+          stage.innerHTML = demo.innerHTML;
+          viewport.append(stage);
+          return measure();
+        }
         demo.hidden = !!width;
         if (!width) return measure();
         const frame = document.createElement("iframe");
-        frame.title = width + "px のグリッド";
+        frame.title = width + "px の見本";
         frame.width = String(width);
         frame.onload = () => {
           frame.height = String(frame.contentDocument.body.offsetHeight);
@@ -76,5 +129,7 @@
       "</body></html>";
   }
   window.addEventListener("resize", measure);
+  document.addEventListener("focusin", measure);
+  document.addEventListener("focusout", measure);
   measure();
 })();

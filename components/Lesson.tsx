@@ -16,7 +16,8 @@ export default function Lesson({
     tokens: Object.fromEntries(
       Object.entries(tokens).filter(([k]) => keys.split(" ").includes(k)),
     ),
-    breakpoints: i === 0 || i === 5 ? breakpoints : undefined,
+    breakpoints:
+      i === 0 || i === 5 || i === 10 || i === 12 ? breakpoints : undefined,
     dark: i === 7 ? dark : undefined,
     safelist: i === 9 ? safelist : undefined,
   };
@@ -35,17 +36,19 @@ export default function Lesson({
           </header>
           <h1>{title}</h1>
           <p>{intro}</p>
-          {i === 0 && (
+          {(i === 0 || i === 10 || i === 12) && (
             <div id="widths">
-              {["390", "639", "640", "全幅"].map((w) => (
-                <button
-                  type="button"
-                  data-width={w}
-                  aria-pressed={w === "全幅"}
-                >
-                  {w === "全幅" ? w : w + "px"}
-                </button>
-              ))}
+              {(i === 12 ? ["320", "720", "全幅"] : ["390", "639", "640", "全幅"]).map(
+                (w) => (
+                  <button
+                    type="button"
+                    data-width={w}
+                    aria-pressed={w === "全幅"}
+                  >
+                    {w === "全幅" ? w : w + "px"}
+                  </button>
+                ),
+              )}
             </div>
           )}
           {i === 8 && <h2>設定 A</h2>}
@@ -118,7 +121,9 @@ export default function Lesson({
           </footer>
           <footer>
             <a href={url(i - 1)}>{i ? "← 前へ" : "← 一覧"}</a>
-            <a href={url(i + 1)}>{i === 9 ? "一覧 →" : "次へ →"}</a>
+            <a href={url(i + 1)}>
+              {i === lessons.length - 1 ? "一覧 →" : "次へ →"}
+            </a>
           </footer>
         </main>
         <script src="/controls.js"></script>

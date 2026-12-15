@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 const base = "http://127.0.0.1:4531";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
@@ -16,6 +16,11 @@ const paper = "rgb(225, 242, 236)",
   sun = "rgb(255, 199, 99)",
   night = "rgb(23, 39, 49)";
 const shots = ".zfb-shots";
+const lessonNames = [
+  ...readFileSync("components/lessons.ts", "utf8").matchAll(
+    /\n\s+"([A-Z][A-Za-z]+)",/g,
+  ),
+].map((match) => match[1]);
 mkdirSync(shots, { recursive: true });
 try {
   for (let i = 0; i < 100; i++) {
@@ -33,14 +38,13 @@ try {
   for (const width of [390, 639, 640, 1440]) {
     await page.setViewportSize({ width, height: 960 });
     await page.goto(base);
-    assert.equal(await page.locator("nav a").count(), 10);
-    for (let i = 0; i <= 10; i++) {
+    assert.equal(await page.locator("nav a").count(), lessonNames.length);
+    for (let i = 0; i <= lessonNames.length; i++) {
       const id = String(i).padStart(2, "0");
       if (i) {
         await page
-          .locator(
-            i === 1 ? "nav a:first-child" : "footer:last-child a:last-child",
-          )
+          .locator(i === 1 ? "nav a" : "footer:last-child a:last-child")
+          .first()
           .click();
         await page.waitForURL(base + "/" + id + "/");
         await page.waitForLoadState();
@@ -211,13 +215,124 @@ try {
           assert.equal(await css(child(3), "backgroundColor"), ink);
           assert.match(await page.innerText("#error"), /ZW006/);
           break;
+        case 11: {
+          const clampAt = async (w) => {
+            await page.locator('[data-width="' + w + '"]').click();
+            await page.waitForFunction(
+              (w) =>
+                document.querySelector("iframe")?.contentDocument
+                  ?.querySelector("[data-clamp]") &&
+                document.querySelector("iframe").contentDocument.defaultView
+                  .innerWidth === w,
+              w,
+            );
+            return page
+              .frameLocator("iframe")
+              .locator("[data-clamp]")
+              .evaluate((el) => getComputedStyle(el).webkitLineClamp);
+          };
+          assert.equal(await clampAt(639), "3");
+          if (width === 1440)
+            await page.screenshot({
+              path: shots + "/11-width-639.png",
+              fullPage: true,
+            });
+          assert.equal(await clampAt(640), "none");
+          if (width === 1440)
+            await page.screenshot({
+              path: shots + "/11-width-640.png",
+              fullPage: true,
+            });
+          break;
+        }
+        case 12: {
+          const button = page.locator("#demo button");
+          const shadow = await css("#demo button", "boxShadow");
+          assert.match(shadow, /5px 10px/);
+          assert.match(shadow, /225, 242, 236/);
+          assert.doesNotMatch(shadow, /255, 199, 99/);
+          assert.equal(
+            await button.evaluate((el) =>
+              getComputedStyle(el).getPropertyValue("--zw-ring-offset-width").trim(),
+            ),
+            "2px",
+          );
+          await page.locator("header a").focus();
+          await page.keyboard.press("Tab");
+          const focused = await css("button:focus-visible", "boxShadow");
+          assert.match(focused, /5px 10px/);
+          assert.match(focused, /225, 242, 236/);
+          assert.match(focused, /255, 199, 99/);
+          assert.equal(
+            await page.locator("button:focus-visible").evaluate((el) =>
+              getComputedStyle(el).getPropertyValue("--zw-ring-width").trim(),
+            ),
+            "2px",
+          );
+          if (width === 390 || width === 1440) {
+            await page.screenshot({
+              path: shots + "/12-focus-" + width + ".png",
+              fullPage: true,
+            });
+          }
+          break;
+        }
+        case 13: {
+          for (const parent of [320, 720]) {
+            await page.locator('[data-width="' + parent + '"]').click();
+            await page.waitForFunction(
+              (parent) =>
+                document.querySelector("#stage")?.style.width === parent + "px",
+              parent,
+            );
+            const measured = await page.evaluate(() => {
+              const stage = document.querySelector("#stage");
+              return {
+                container: stage.querySelector("[data-limit]").offsetWidth,
+                named: stage.querySelector("[data-named]").offsetWidth,
+                page:
+                  document.documentElement.scrollWidth <= window.innerWidth,
+              };
+            });
+            assert.equal(measured.container, width >= 640 ? Math.min(parent, 640) : parent);
+            assert.equal(measured.named, parent / 2);
+            assert.equal(measured.page, true);
+            if ((width === 390 || width === 1440) && parent === 720) {
+              await page.screenshot({
+                path: shots + "/13-parent-720-at-" + width + ".png",
+                fullPage: true,
+              });
+            }
+          }
+          break;
+        }
       }
     }
     await page.locator("footer:last-child a:last-child").click();
     await page.waitForURL(base + "/");
   }
+  const touch = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 390, height: 960 },
+  });
+  const touchPage = await touch.newPage();
+  await touchPage.goto(base + "/13/");
+  await touchPage.locator('[data-width="320"]').tap();
+  assert.equal(
+    await touchPage.locator('[data-width="320"]').getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(
+    await touchPage.locator("#values").innerText(),
+    "viewport 390px　/　container 320px　/　50cqi 160px",
+  );
+  await touch.close();
   assert.deepEqual(errors, []);
-  console.log("44 pages verified on Chromium " + browser.version());
+  console.log(
+    4 * (lessonNames.length + 1) +
+      " pages verified on Chromium " +
+      browser.version(),
+  );
 } finally {
   server.kill();
   await browser.close();

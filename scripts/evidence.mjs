@@ -41,25 +41,18 @@ function compile(source, wind, invalid = false) {
     rmSync(cwd, { recursive: true });
   }
 }
+const names = [
+  ...read("components/lessons.ts", "utf8").matchAll(
+    /\n\s+"([A-Z][A-Za-z]+)",/g,
+  ),
+].map((match) => match[1]);
 const evidence = {};
-for (const name of [
-  "Grid",
-  "Colors",
-  "Space",
-  "Type",
-  "Flex",
-  "Cards",
-  "States",
-  "Dark",
-  "Tokens",
-  "Candidates",
-]) {
+for (const name of names) {
   const source = read("components/" + name + ".tsx", "utf8");
   const wind = name === "Candidates" ? config : base;
-  const css = compile(source, wind);
-  const rules = css.slice(css.indexOf("\n.") + 1).trim();
-  assert(rules.startsWith("."), css);
-  evidence[name] = { source, rules };
+  const css = compile(source, wind).trim();
+  assert.match(css, /^@layer/);
+  evidence[name] = { source, rules: css };
 }
 const alternate = structuredClone(base);
 Object.assign(alternate.tokens.colors, { paper: "#ffebcf", ink: "#793514" });
@@ -85,4 +78,17 @@ write(
     ";\n",
 );
 assert.match(diagnostic, /ZW006/);
-console.log("10 examples, alternate tokens, safelist differential and expected ZW006 verified");
+assert.match(evidence.Clamp.rules, /-webkit-line-clamp: 3/);
+assert.match(evidence.Clamp.rules, /-webkit-line-clamp: unset/);
+assert.match(evidence.Focus.rules, /@property --zw-elevation/);
+assert.match(evidence.Focus.rules, /@property --zw-ring-width/);
+assert.match(evidence.Focus.rules, /--zw-ring-offset-width: 2px/);
+assert.match(evidence.Focus.rules, /--zw-elevation: var\(--zw-shadow-card\)/);
+assert.match(evidence.Measure.rules, /max-width: 640px/);
+assert.match(evidence.Measure.rules, /container-type: inline-size/);
+assert.match(evidence.Measure.rules, /container-name: card/);
+assert.match(evidence.Measure.rules, /width: 50cqi/);
+console.log(
+  names.length +
+    " examples, alternate tokens, safelist differential and expected ZW006 verified",
+);

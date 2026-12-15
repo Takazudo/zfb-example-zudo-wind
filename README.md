@@ -27,6 +27,9 @@ pnpm dev
 | /08/ | [Dark](components/Dark.tsx) | 属性の効く範囲 |
 | /09/ | [Tokens](components/Tokens.tsx) | 色と角丸を再定義した別ビルドとの比較 |
 | /10/ | [Candidates](components/Candidates.tsx) | 候補の抽出、safelist、未定義トークンの診断 |
+| /11/ | [Clamp](components/Clamp.tsx) | 640px 未満は三行、640px 以上は全文 |
+| /12/ | [Focus](components/Focus.tsx) | 影を残したまま、キーボードフォーカスで輪と余白を足す |
+| /13/ | [Measure](components/Measure.tsx) | 画面幅を固定した親幅の変更で、container の上限と 50cqi を比較 |
 
 [設定](zfb.config.json) の wind は spec 1、strict 有効、reset なし。たとえば spacingUnit を 0.5rem にして再ビルドすると、gap-3 は 24px になり、名前で定義した gutter は変わりません。試したら設定を戻してテストしてください。[共通 CSS](styles/global.css) はページの枠やコード表示を担当します。
 
@@ -41,7 +44,7 @@ pnpm test:browser
 pnpm preview
 ```
 
-- typecheck は zfb check を実行します。[CSS 検証](scripts/evidence.mjs) は各コンポーネントを一時プロジェクトのページとして ZFB でビルドし、ユーティリティ部分を抽出します。09 は別設定でもビルドし、10 は safelist の有無で出力を比較します。未定義色の失敗は隔離し、ZW006 を確認します。生成した components/evidence.ts は Git 管理外です。
+- typecheck は zfb check を実行します。[CSS 検証](scripts/evidence.mjs) は各コンポーネントを一時プロジェクトのページとして ZFB でビルドし、`@layer` より前を捨てずに生成 CSS を残します。`@property` や container の宣言もその中にあります。09 は別設定でもビルドし、10 は safelist の有無で出力を比較します。未定義色の失敗は隔離し、ZW006 を確認します。生成した components/evidence.ts は Git 管理外です。
 - [ブラウザーテスト](scripts/browser.mjs) は本番出力を 127.0.0.1:4531 で一時配信し、390・639・640・1440px で一覧から各ページへ移動します。計算値・位置・操作を検証し、.zfb-shots/ に画像を保存します。既存の Chromium を使う場合は CHROMIUM 環境変数に実行ファイルの絶対パスを指定できます。Playwright は 1.66.0 です。1.56 は Node.js 26 でブラウザの展開が終わらないためです。
 - dist/ を静的サイトのルートに配置できます。ローカルビルドは公開処理を行いません。
 - pnpm の既定の公開後待機（1440 分）はそのままです。[例外](pnpm-workspace.yaml) は `@takazudo/*` だけで、バージョン固定の除外はありません。それ以外のパッケージは待機の対象です。
