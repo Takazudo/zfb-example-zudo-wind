@@ -20,7 +20,8 @@
         "caption": { "size": "0.875rem" }
       },
       "fontWeights": { "strong": "700" },
-      "lineHeights": { "airy": "1.8", "tight": "1.25" }
+      "lineHeights": { "airy": "1.8", "tight": "1.25" },
+      "shadows": { "card": "0 5px 10px #0f172a33" }
     },
     "breakpoints": { "sm": { "minWidthPx": 640 } },
     "dark": { "attribute": "data-theme", "value": "dark" },

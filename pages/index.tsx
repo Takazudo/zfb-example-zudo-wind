@@ -17,12 +17,22 @@ export default function Index() {
           <p>
             値を決めるのはプロジェクト。使い道を決めるのはクラス名。
             <br />
-            10 の実例で、設定から生成された CSS までをたどります。
+            13 の実例で、設定から生成された CSS までをたどります。
           </p>
           <nav>
-            {lessons.map(([name, title], i) => (
+            {lessons.slice(0, 10).map(([name, title], i) => (
               <a href={url(i)}>
                 <small>{num(i)}</small>
+                <strong>{title}</strong>
+                <span>{name} →</span>
+              </a>
+            ))}
+          </nav>
+          <h2>実践</h2>
+          <nav>
+            {lessons.slice(10).map(([name, title], i) => (
+              <a href={url(i + 10)}>
+                <small>{num(i + 10)}</small>
                 <strong>{title}</strong>
                 <span>{name} →</span>
               </a>

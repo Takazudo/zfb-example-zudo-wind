@@ -79,6 +79,30 @@ export const lessons = [
     "configuration",
     "colors spacingUnit",
   ],
+  [
+    "Clamp",
+    "長い案内を三行でたたむ",
+    "幅を 640px の前後で変えて、案内文が三行で止まるか、全文になるかを見てください。",
+    "line-clamp-3 は三行で隠します。sm:line-clamp-none は自分で定義した 640px 以上で解除します。幅のボタンは見本だけをその幅にします。",
+    "utilities",
+    "spacingUnit colors radii",
+  ],
+  [
+    "Focus",
+    "影とフォーカスリングを重ねる",
+    "Tab キーで予約ボタンへ移動してください。影は残ったまま、紙色の余白と黄色の輪が足されます。",
+    "shadow-card は影の層です。ring-offset-2 と ring-offset-paper は輪の外側を 2px の紙色にします。focus-visible:ring-2 と focus-visible:ring-sun はキーボード操作のときだけ、幅 2px の黄色の輪を同じ box-shadow に足します。",
+    "utilities",
+    "colors spacingUnit radii shadows",
+  ],
+  [
+    "Measure",
+    "画面の幅と親の幅は別もの",
+    "画面の幅はそのままに、見本の親だけを 320px と 720px で切り替えてください。親が画面より広いときは、見本の枠の中を横に動かすと、はみ出した部分を見られます。",
+    "container の max-width はビューポートが 640px 以上のときに 640px です。親がそれより広くても、この上限は親ではなく画面幅で決まります。@container/card の子にある 50cqi は、名前付きコンテナ card の幅の半分です。親が 720px なら 360px になり、画面が狭くても広くても親に従います。",
+    "utilities",
+    "spacingUnit colors radii",
+  ],
 ] as const;
 export const num = (i: number) => String(i + 1).padStart(2, "0");
 export const url = (i: number) => (lessons[i] ? "/" + num(i) + "/" : "/");
