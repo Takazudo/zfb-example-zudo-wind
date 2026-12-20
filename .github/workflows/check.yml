@@ -10,15 +10,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.15.0
-      - run: npm install --global pnpm@12.29.0
+          node-version: 26.13.1
+      - run: npm install --global pnpm@12.26.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm verify:css
       - run: pnpm build
       - name: Check Cloudflare static-asset upload (no credentials)
         working-directory: deploy
-        run: npm exec --yes --package=cf@1.1.0 -- cf deploy ../dist --dry-run
+        run: npm exec --yes --package=cf@1.2.0 -- cf deploy ../dist --dry-run
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser
       - uses: actions/upload-artifact@v4

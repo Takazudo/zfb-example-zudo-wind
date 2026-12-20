@@ -11,7 +11,7 @@ export default function Index() {
         <main>
           <header>
             <strong>zudo-wind</strong>
-            <span>SPEC 01　/　ZFB 9.1.0</span>
+            <span>SPEC 01　/　ZFB 10.0.1</span>
           </header>
           <h1>CSS 実験帳</h1>
           <p>
